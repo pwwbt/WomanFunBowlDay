@@ -3,162 +3,297 @@
 <html lang="ms">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Woman Fun Bowl Day e-Certificate</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Women's Fun Bowl Day | e-Certificate</title>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
 <style>
 *{box-sizing:border-box}
+
 body{
-  margin:0;padding:25px 15px;
+  margin:0;
+  padding:25px 15px;
   font-family:Arial,sans-serif;
   background:linear-gradient(135deg,#f50087,#8d075f);
   min-height:100vh;
 }
+
 .container{
-  max-width:460px;margin:25px auto;
-  background:white;padding:28px;
+  max-width:460px;
+  margin:25px auto;
+  background:white;
+  padding:28px;
   border-radius:18px;
   box-shadow:0 10px 35px #4b003c55;
 }
-h1{text-align:center;color:#d50078;font-size:24px}
-.subtitle{text-align:center;color:#777;font-size:13px}
-label{display:block;font-weight:bold;margin:20px 0 8px}
+
+.logo{
+  text-align:center;
+  font-size:27px;
+  font-weight:bold;
+  color:#d50078;
+}
+
+h1{
+  text-align:center;
+  color:#a00060;
+  font-size:24px;
+}
+
+.subtitle{
+  text-align:center;
+  color:#777;
+  font-size:13px;
+  line-height:1.6;
+}
+
+label{
+  display:block;
+  font-weight:bold;
+  margin:20px 0 8px;
+  color:#333;
+}
+
 input{
-  width:100%;padding:14px;
-  border:1px solid #ddd;border-radius:9px;
+  width:100%;
+  padding:15px;
+  border:1px solid #ddd;
+  border-radius:9px;
   font-size:16px;
 }
+
 button{
-  width:100%;padding:16px;margin-top:24px;
-  border:0;border-radius:9px;
-  background:#ed008c;color:white;
-  font-weight:bold;font-size:16px;
+  width:100%;
+  padding:16px;
+  margin-top:24px;
+  border:0;
+  border-radius:9px;
+  background:#ed008c;
+  color:white;
+  font-weight:bold;
+  font-size:16px;
+  cursor:pointer;
 }
+
 button:disabled{opacity:.6}
-#status{text-align:center;font-size:13px;color:#c00055}
-.footer{text-align:center;font-size:11px;color:#999;margin-top:20px}
+
+#status{
+  text-align:center;
+  font-size:13px;
+  color:#c00055;
+  line-height:1.5;
+}
+
+.footer{
+  text-align:center;
+  font-size:11px;
+  color:#999;
+  margin-top:20px;
+}
 </style>
 </head>
 
 <body>
+
 <div class="container">
 
-<h1>🎳 WOMEN'S FUN BOWL DAY</h1>
-<h2 style="text-align:center;color:#a00060">e-Certificate</h2>
+  <div class="logo">🎳 WOMEN'S FUN BOWL DAY</div>
 
-<p class="subtitle">
-Masukkan maklumat anda untuk mendapatkan sijil penyertaan.
-</p>
+  <h1>e-CERTIFICATE</h1>
 
-<label>Nama Penuh</label>
-<input id="nama" type="text"
-placeholder="Nama seperti dalam IC">
+  <p class="subtitle">
+    SIJIL PENYERTAAN DIGITAL<br>
+    Masukkan maklumat anda untuk mendapatkan sijil.
+  </p>
 
-<label>Nombor Kad Pengenalan</label>
-<input id="ic" type="text"
-inputmode="numeric" maxlength="12"
-placeholder="Contoh: 000101081234">
+  <label>Nama Penuh</label>
+  <input
+    type="text"
+    id="nama"
+    placeholder="Masukkan nama penuh"
+    autocomplete="name"
+  >
 
-<button id="btn" onclick="janaSijil()">
-JANA SIJIL PDF
-</button>
+  <label>Nombor Kad Pengenalan</label>
+  <input
+    type="text"
+    id="ic"
+    inputmode="numeric"
+    maxlength="12"
+    placeholder="Contoh: 000101081234"
+  >
 
-<p id="status"></p>
+  <button id="btn" onclick="janaSijil()">
+    JANA SIJIL PDF
+  </button>
 
-<div class="footer">
-WOMAN FUN BOWL DAY 2026<br>
-Winners Bowl Taiping
-</div>
+  <p id="status"></p>
+
+  <div class="footer">
+    WOMEN'S FUN BOWL DAY 2026<br>
+    WINNERS BOWL TAIPING
+  </div>
 
 </div>
 
 <script>
+
 async function janaSijil(){
 
-const nama=document.getElementById("nama").value.trim();
-const ic=document.getElementById("ic").value.trim();
-const status=document.getElementById("status");
-const btn=document.getElementById("btn");
+  const nama = document.getElementById("nama").value.trim();
+  const ic = document.getElementById("ic").value.replace(/\D/g,"");
 
-if(nama.length<3){
- status.innerText="Sila masukkan nama penuh.";
- return;
+  const status = document.getElementById("status");
+  const btn = document.getElementById("btn");
+
+  status.innerText = "";
+
+  if(nama.length < 3){
+    status.innerText = "Sila masukkan nama penuh.";
+    return;
+  }
+
+  if(!/^\d{12}$/.test(ic)){
+    status.innerText = "Nombor IC mesti mempunyai 12 digit.";
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerText = "SEDANG MENJANA SIJIL...";
+
+  try{
+
+    // LOAD SIJIL ASAL
+    const img = new Image();
+    img.src = "certificate.png";
+
+    await new Promise((resolve,reject)=>{
+      img.onload = resolve;
+      img.onerror = () => reject(
+        new Error("Gambar certificate.png tidak dijumpai.")
+      );
+    });
+
+    // SAIZ A4 PORTRAIT
+    const PAGE_W = 210;
+    const PAGE_H = 297;
+
+    // CANVAS RESOLUSI TINGGI
+    const canvas = document.createElement("canvas");
+    canvas.width = 2480;
+    canvas.height = 3508;
+
+    const ctx = canvas.getContext("2d");
+
+    // FULL PAGE IMAGE
+    const targetRatio = canvas.width / canvas.height;
+    const imageRatio = img.width / img.height;
+
+    let sx = 0;
+    let sy = 0;
+    let sw = img.width;
+    let sh = img.height;
+
+    if(imageRatio > targetRatio){
+      sw = img.height * targetRatio;
+      sx = (img.width - sw) / 2;
+    }else{
+      sh = img.width / targetRatio;
+      sy = (img.height - sh) / 2;
+    }
+
+    ctx.drawImage(
+      img,
+      sx, sy, sw, sh,
+      0, 0, canvas.width, canvas.height
+    );
+
+    // GENERATE PDF
+    const {jsPDF} = window.jspdf;
+
+    const pdf = new jsPDF({
+      orientation:"portrait",
+      unit:"mm",
+      format:"a4",
+      compress:true
+    });
+
+    // BACKGROUND FULL PAGE
+    const background = canvas.toDataURL("image/jpeg",0.98);
+
+    pdf.addImage(
+      background,
+      "JPEG",
+      0,
+      0,
+      PAGE_W,
+      PAGE_H,
+      undefined,
+      "FAST"
+    );
+
+    // NAMA PESERTA
+    pdf.setTextColor(24,30,65);
+    pdf.setFont("times","bold");
+
+    let nameSize = 23;
+    pdf.setFontSize(nameSize);
+
+    while(
+      pdf.getTextWidth(nama.toUpperCase()) > 160 &&
+      nameSize > 12
+    ){
+      nameSize--;
+      pdf.setFontSize(nameSize);
+    }
+
+    pdf.text(
+      nama.toUpperCase(),
+      105,
+      127,
+      {align:"center"}
+    );
+
+    // NOMBOR IC - SAIZ 17
+    pdf.setFont("helvetica","bold");
+    pdf.setFontSize(17);
+    pdf.setTextColor(24,30,65);
+
+    pdf.text(
+      ic,
+      105,
+      155.5,
+      {align:"center"}
+    );
+
+    // DOWNLOAD PDF
+    const safeName = nama
+      .replace(/[^a-zA-Z0-9]/g,"_")
+      .substring(0,60);
+
+    pdf.save(
+      "Sijil_Woman_Fun_Bowl_Day_" + safeName + ".pdf"
+    );
+
+    status.style.color = "green";
+    status.innerText = "Tahniah! Sijil berjaya dijana.";
+
+  }catch(error){
+
+    status.style.color = "red";
+    status.innerText = "Ralat: " + error.message;
+
+  }finally{
+
+    btn.disabled = false;
+    btn.innerText = "JANA SIJIL PDF";
+
+  }
+
 }
 
-if(!/^\d{12}$/.test(ic)){
- status.innerText="Nombor IC mesti 12 digit.";
- return;
-}
-
-btn.disabled=true;
-btn.innerText="MENJANA SIJIL...";
-
-try{
-
-const {jsPDF}=window.jspdf;
-
-const pdf=new jsPDF({
- orientation:"portrait",
- unit:"mm",
- format:"a4"
-});
-
-const img=new Image();
-img.src="certificate.png";
-
-await new Promise((resolve,reject)=>{
- img.onload=resolve;
- img.onerror=()=>reject(new Error("Gambar sijil tidak dijumpai."));
-});
-
-const W=210;
-const H=297;
-
-// Letakkan design asal sebagai background
-pdf.addImage(img,"PNG",0,0,W,H);
-
-// Nama peserta
-pdf.setTextColor(24,30,65);
-pdf.setFont("times","bold");
-
-let fontSize=23;
-pdf.setFontSize(fontSize);
-
-while(pdf.getTextWidth(nama.toUpperCase())>160 && fontSize>12){
- fontSize--;
- pdf.setFontSize(fontSize);
-}
-
-pdf.text(nama.toUpperCase(),105,127,{
- align:"center",
- baseline:"middle"
-});
-
-// Nombor IC
-pdf.setFont("helvetica","bold");
-pdf.setFontSize(15);
-pdf.text(ic,105,155.5,{
- align:"center",
- baseline:"middle"
-});
-
-// Muat turun PDF
-const safeName=nama.replace(/[^a-zA-Z0-9]/g,"_");
-pdf.save("Sijil_Woman_Fun_Bowl_Day_"+safeName+".pdf");
-
-status.style.color="green";
-status.innerText="Sijil berjaya dijana!";
-
-}catch(error){
- status.style.color="red";
- status.innerText="Ralat: "+error.message;
-}
-
-btn.disabled=false;
-btn.innerText="JANA SIJIL PDF";
-}
 </script>
 
 </body>

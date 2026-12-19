@@ -4,41 +4,43 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Women Fun Bowl Day E-Sijil</title>
+<title>Women's Fun Bowl Day - E-Sijil</title>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
-  padding: 25px 15px;
+  padding: 20px 12px;
   font-family: Arial, sans-serif;
-  background: linear-gradient(135deg,#f50087,#8d075f);
-  min-height: 100vh;
+  background: #f3f3f7;
+  color: #222;
 }
 
 .container {
-  max-width: 460px;
-  margin: 25px auto;
+  max-width: 600px;
+  margin: auto;
   background: white;
-  padding: 25px;
-  border-radius: 18px;
-  text-align: center;
+  padding: 20px;
+  border-radius: 14px;
 }
 
 h2 {
-  color: #bd0876;
-  margin-top: 0;
+  text-align: center;
+  color: #bd0875;
+  margin-top: 5px;
 }
 
 input {
   width: 100%;
-  padding: 17px;
+  padding: 16px;
   margin: 10px 0;
   border: 2px solid #ddd;
-  border-radius: 12px;
+  border-radius: 10px;
   font-size: 18px;
 }
 
@@ -46,19 +48,29 @@ button {
   width: 100%;
   padding: 17px;
   margin-top: 12px;
-  border: none;
-  border-radius: 12px;
+  border: 0;
+  border-radius: 10px;
   color: white;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: bold;
   cursor: pointer;
 }
 
-.jana { background: #0756ad; }
-.pdf { background: #dc3545; }
-.jpg { background: #28a745; }
+.generate {
+  background: #0758ae;
+}
 
-#status {
+.pdf {
+  background: #df3048;
+}
+
+.jpg {
+  background: #20a34a;
+}
+
+#message {
+  text-align: center;
+  color: #269b50;
   font-weight: bold;
   margin: 18px 0;
 }
@@ -66,8 +78,8 @@ button {
 #preview {
   width: 100%;
   display: none;
-  border-radius: 10px;
-  margin: 10px 0;
+  margin-top: 15px;
+  border-radius: 8px;
 }
 
 </style>
@@ -78,46 +90,47 @@ button {
 <div class="container">
 
 <h2>WOMEN'S FUN BOWL DAY</h2>
-<p>Jana e-Sijil Penyertaan anda</p>
 
 <input
   type="text"
   id="nama"
-  placeholder="Nama penuh peserta"
+  placeholder="Masukkan Nama Penuh"
 >
 
 <input
   type="text"
   id="ic"
-  placeholder="Nombor Kad Pengenalan"
+  placeholder="Masukkan No. Kad Pengenalan"
   inputmode="numeric"
-  maxlength="12"
 >
 
-<button class="jana" onclick="janaSijil()">
-JANA E-SIJIL
+<button class="generate" onclick="janaSijil()">
+Jana E-Sijil
 </button>
 
-<div id="status"></div>
+<div id="message"></div>
 
-<img id="preview" alt="Pratonton sijil">
+<img id="preview" alt="Pratonton E-Sijil">
 
-<button class="pdf" id="pdfBtn" onclick="muatPDF()" style="display:none">
-MUAT TURUN PDF (RASMI)
+<button class="pdf" id="pdfBtn" onclick="muatTurunPDF()" style="display:none">
+Muat Turun PDF (A4)
 </button>
 
-<button class="jpg" id="jpgBtn" onclick="muatJPG()" style="display:none">
-SIMPAN GAMBAR (JPG)
+<button class="jpg" id="jpgBtn" onclick="muatTurunJPG()" style="display:none">
+Simpan Gambar (JPG)
 </button>
 
 </div>
 
-<canvas id="canvas" width="1240" height="1754" style="display:none"></canvas>
+<canvas id="canvas" style="display:none"></canvas>
 
 <script>
 
-const gambar = new Image();
-gambar.src = "certificate2.png";
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+const background = new Image();
+background.src = "certificate2.png";
 
 let sijilSiap = false;
 
@@ -125,88 +138,89 @@ function janaSijil() {
 
   const nama = document.getElementById("nama").value.trim();
   const ic = document.getElementById("ic").value.trim();
-  const status = document.getElementById("status");
 
   if (!nama || !ic) {
-    status.style.color = "red";
-    status.innerText = "Sila isi nama dan nombor IC.";
+    alert("Sila masukkan nama penuh dan nombor kad pengenalan.");
     return;
   }
 
-  if (!gambar.complete || !gambar.naturalWidth) {
-    status.style.color = "red";
-    status.innerText = "Gambar sijil belum berjaya dimuatkan.";
+  if (!background.complete || !background.naturalWidth) {
+    alert("Gambar sijil belum berjaya dimuatkan. Cuba refresh halaman.");
     return;
   }
 
-  const canvas = document.getElementById("canvas");
-  const ctx = canvas.getContext("2d");
+  // Saiz A4 pada resolusi tinggi
+  canvas.width = 2480;
+  canvas.height = 3508;
 
-  const W = canvas.width;
-  const H = canvas.height;
+  // Masukkan gambar sijil memenuhi halaman
+  ctx.drawImage(background, 0, 0, canvas.width, canvas.height);
 
-  // Gambar latar sijil
-  const ratio = Math.max(
-    W / gambar.width,
-    H / gambar.height
-  );
-
-  const lebar = gambar.width * ratio;
-  const tinggi = gambar.height * ratio;
-
-  ctx.drawImage(
-    gambar,
-    (W - lebar) / 2,
-    (H - tinggi) / 2,
-    lebar,
-    tinggi
-  );
-
-  // Nama peserta
-  ctx.fillStyle = "#10152d";
+  // NAMA - tengah kotak pertama
+  ctx.save();
+  ctx.fillStyle = "#10152e";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = "bold 48px Georgia";
 
-  let saizNama = 48;
+  let saizNama = 100;
+  ctx.font = "bold " + saizNama + "px Georgia";
 
-  while (
-    ctx.measureText(nama.toUpperCase()).width > 1000 &&
-    saizNama > 25
-  ) {
-    saizNama--;
+  while (ctx.measureText(nama.toUpperCase()).width > 2050 && saizNama > 45) {
+    saizNama -= 2;
     ctx.font = "bold " + saizNama + "px Georgia";
   }
 
   ctx.fillText(
     nama.toUpperCase(),
-    W / 2,
-    H * (108 / 297)
+    1240,
+    1294,
+    2050
   );
 
-  // Nombor IC
-  ctx.font = "bold 38px Arial";
+  ctx.restore();
+
+  // NO. KAD PENGENALAN - tengah kotak kedua
+  ctx.save();
+  ctx.fillStyle = "#10152e";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "bold 76px Arial";
+
   ctx.fillText(
     ic,
-    W / 2,
-    H * (133 / 297)
+    1240,
+    1585,
+    1300
   );
 
-  // Paparan sijil
-  document.getElementById("preview").src =
-    canvas.toDataURL("image/jpeg", 0.95);
+  ctx.restore();
 
+  // Paparan sijil
+  const gambar = canvas.toDataURL("image/jpeg", 0.95);
+
+  document.getElementById("preview").src = gambar;
   document.getElementById("preview").style.display = "block";
+
   document.getElementById("pdfBtn").style.display = "block";
   document.getElementById("jpgBtn").style.display = "block";
 
-  status.style.color = "green";
-  status.innerText = "Sijil anda telah siap!";
+  document.getElementById("message").innerText =
+    "Sijil anda telah siap!";
 
   sijilSiap = true;
 }
 
-function muatPDF() {
+function muatTurunJPG() {
+
+  if (!sijilSiap) return;
+
+  const link = document.createElement("a");
+  link.href = canvas.toDataURL("image/jpeg", 0.95);
+  link.download = "E-Sijil-Womens-Fun-Bowl-Day.jpg";
+  link.click();
+}
+
+function muatTurunPDF() {
 
   if (!sijilSiap) return;
 
@@ -218,28 +232,18 @@ function muatPDF() {
     format: "a4"
   });
 
-  const imej = document.getElementById("canvas").toDataURL("image/jpeg", 0.98);
+  const gambar = canvas.toDataURL("image/jpeg", 0.95);
 
-  pdf.addImage(imej, "JPEG", 0, 0, 210, 297);
+  pdf.addImage(
+    gambar,
+    "JPEG",
+    0,
+    0,
+    210,
+    297
+  );
 
-  const nama = document.getElementById("nama").value.trim();
-  const safeName = nama.replace(/[^a-zA-Z0-9]/g, "_");
-
-  pdf.save("Sijil_Womens_Fun_Bowl_Day_" + safeName + ".pdf");
-}
-
-function muatJPG() {
-
-  if (!sijilSiap) return;
-
-  const nama = document.getElementById("nama").value.trim();
-  const safeName = nama.replace(/[^a-zA-Z0-9]/g, "_");
-
-  const link = document.createElement("a");
-  link.download = "Sijil_Womens_Fun_Bowl_Day_" + safeName + ".jpg";
-  link.href = document.getElementById("canvas").toDataURL("image/jpeg", 0.98);
-
-  link.click();
+  pdf.save("E-Sijil-Womens-Fun-Bowl-Day.pdf");
 }
 
 </script>

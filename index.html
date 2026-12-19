@@ -30,7 +30,7 @@ body{
 
 .logo{
   text-align:center;
-  font-size:25px;
+  font-size:24px;
   font-weight:bold;
   color:#d50078;
 }
@@ -202,59 +202,46 @@ async function janaSijil(){
 
   try{
 
+    // GUNA GAMBAR SIJIL BAHARU
     const img = new Image();
-    img.src = "certificate.png";
+    img.src = "certificate2.png";
 
     await new Promise((resolve,reject)=>{
       img.onload = resolve;
       img.onerror = () => reject(
-        new Error("Gambar certificate.png tidak dijumpai.")
+        new Error("Gambar certificate2.png tidak dijumpai. Sila semak nama fail.")
       );
     });
 
-    // CANVAS A4 RESOLUSI TINGGI
+    // KANVAS A4 PORTRAIT
     const canvas = document.createElement("canvas");
     canvas.width = 2480;
     canvas.height = 3508;
 
     const ctx = canvas.getContext("2d");
 
-    // PENUHKAN KANVAS A4
-    const targetRatio = canvas.width / canvas.height;
-    const imageRatio = img.width / img.height;
-
-    let sx = 0;
-    let sy = 0;
-    let sw = img.width;
-    let sh = img.height;
-
-    if(imageRatio > targetRatio){
-      sw = img.height * targetRatio;
-      sx = (img.width - sw) / 2;
-    }else{
-      sh = img.width / targetRatio;
-      sy = (img.height - sh) / 2;
-    }
-
+    // PENUHKAN A4 TANPA RUANG PUTIH
     ctx.drawImage(
       img,
-      sx, sy, sw, sh,
-      0, 0, canvas.width, canvas.height
+      0,
+      0,
+      canvas.width,
+      canvas.height
     );
 
-    // KEDUDUKAN NAMA DAN IC
     const mm = 300 / 25.4;
 
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = "#181e41";
+    ctx.fillStyle = "#171b3b";
 
     // NAMA PESERTA
     let fontSize = 23 * 300 / 72;
+
     ctx.font = `bold ${fontSize}px "Times New Roman"`;
 
     while(
-      ctx.measureText(nama.toUpperCase()).width > 160 * mm &&
+      ctx.measureText(nama.toUpperCase()).width > 165 * mm &&
       fontSize > 12 * 300 / 72
     ){
       fontSize -= 2;
@@ -264,16 +251,16 @@ async function janaSijil(){
     ctx.fillText(
       nama.toUpperCase(),
       canvas.width / 2,
-      127 * mm
+      110 * mm
     );
 
-    // NOMBOR IC
+    // NOMBOR KAD PENGENALAN
     ctx.font = `bold ${17 * 300 / 72}px Arial`;
 
     ctx.fillText(
       ic,
       canvas.width / 2,
-      155.5 * mm
+      134 * mm
     );
 
     sijilCanvas = canvas;
@@ -284,6 +271,7 @@ async function janaSijil(){
 
     // PAPARKAN PREVIEW
     const preview = document.getElementById("preview");
+
     preview.width = canvas.width;
     preview.height = canvas.height;
 

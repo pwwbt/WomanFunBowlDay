@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Women's Fun Bowl Day | e-Sijil</title>
+<title>Women's Fun Bowl Day - e-Sijil</title>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
@@ -30,7 +30,7 @@ body{
 
 .logo{
   text-align:center;
-  font-size:24px;
+  font-size:23px;
   font-weight:bold;
   color:#d50078;
 }
@@ -124,21 +124,11 @@ button:disabled{opacity:.6}
   </p>
 
   <label>Nama Penuh</label>
-  <input
-    type="text"
-    id="nama"
-    placeholder="Masukkan nama penuh"
-    autocomplete="name"
-  >
+  <input type="text" id="nama" placeholder="Masukkan nama penuh">
 
   <label>Nombor Kad Pengenalan</label>
-  <input
-    type="text"
-    id="ic"
-    inputmode="numeric"
-    maxlength="12"
-    placeholder="Contoh: 000101081234"
-  >
+  <input type="text" id="ic" inputmode="numeric"
+  maxlength="12" placeholder="Contoh: 000101081234">
 
   <button id="btn" onclick="janaSijil()">
     JANA E-SIJIL
@@ -184,7 +174,6 @@ async function janaSijil(){
   const btn = document.getElementById("btn");
   const hasil = document.getElementById("hasil");
 
-  status.innerText = "";
   hasil.style.display = "none";
 
   if(nama.length < 3){
@@ -202,14 +191,14 @@ async function janaSijil(){
 
   try{
 
-    // GUNA GAMBAR SIJIL BAHARU
+    // GAMBAR SIJIL BAHARU
     const img = new Image();
     img.src = "certificate2.png";
 
     await new Promise((resolve,reject)=>{
       img.onload = resolve;
       img.onerror = () => reject(
-        new Error("Gambar certificate2.png tidak dijumpai. Sila semak nama fail.")
+        new Error("Gambar certificate2.png tidak dijumpai.")
       );
     });
 
@@ -220,16 +209,10 @@ async function janaSijil(){
 
     const ctx = canvas.getContext("2d");
 
-    // PENUHKAN A4 TANPA RUANG PUTIH
-    ctx.drawImage(
-      img,
-      0,
-      0,
-      canvas.width,
-      canvas.height
-    );
+    // LATAR SIJIL PENUH
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
 
-    const mm = 300 / 25.4;
+    const mm = canvas.width / 210;
 
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -251,7 +234,7 @@ async function janaSijil(){
     ctx.fillText(
       nama.toUpperCase(),
       canvas.width / 2,
-      110 * mm
+      114 * mm
     );
 
     // NOMBOR KAD PENGENALAN
@@ -260,7 +243,7 @@ async function janaSijil(){
     ctx.fillText(
       ic,
       canvas.width / 2,
-      134 * mm
+      142 * mm
     );
 
     sijilCanvas = canvas;
@@ -269,7 +252,7 @@ async function janaSijil(){
       .replace(/[^a-zA-Z0-9]/g,"_")
       .substring(0,60);
 
-    // PAPARKAN PREVIEW
+    // PAPARAN SIJIL
     const preview = document.getElementById("preview");
 
     preview.width = canvas.width;
@@ -313,16 +296,7 @@ function muatPDF(){
 
   const gambar = sijilCanvas.toDataURL("image/jpeg",0.98);
 
-  pdf.addImage(
-    gambar,
-    "JPEG",
-    0,
-    0,
-    210,
-    297,
-    undefined,
-    "FAST"
-  );
+  pdf.addImage(gambar,"JPEG",0,0,210,297);
 
   pdf.save("Sijil_Woman_Fun_Bowl_Day_" + namaFail + ".pdf");
 }

@@ -9,30 +9,26 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
   padding: 20px 12px;
-  font-family: Arial, sans-serif;
   background: #f3f3f7;
-  color: #222;
+  font-family: Arial, sans-serif;
 }
 
 .container {
-  max-width: 600px;
+  max-width: 650px;
   margin: auto;
-  background: white;
   padding: 20px;
-  border-radius: 14px;
+  background: white;
+  border-radius: 16px;
 }
 
 h2 {
   text-align: center;
   color: #bd0875;
-  margin-top: 5px;
 }
 
 input {
@@ -48,7 +44,7 @@ button {
   width: 100%;
   padding: 17px;
   margin-top: 12px;
-  border: 0;
+  border: none;
   border-radius: 10px;
   color: white;
   font-size: 18px;
@@ -56,17 +52,9 @@ button {
   cursor: pointer;
 }
 
-.generate {
-  background: #0758ae;
-}
-
-.pdf {
-  background: #df3048;
-}
-
-.jpg {
-  background: #20a34a;
-}
+.generate { background: #0758ae; }
+.pdf { background: #df3048; }
+.jpg { background: #20a34a; }
 
 #message {
   text-align: center;
@@ -76,12 +64,11 @@ button {
 }
 
 #preview {
-  width: 100%;
   display: none;
+  width: 100%;
   margin-top: 15px;
   border-radius: 8px;
 }
-
 </style>
 </head>
 
@@ -105,19 +92,21 @@ button {
 >
 
 <button class="generate" onclick="janaSijil()">
-Jana E-Sijil
+JANA E-SIJIL
 </button>
 
 <div id="message"></div>
 
-<img id="preview" alt="Pratonton E-Sijil">
+<img id="preview" alt="Pratonton sijil">
 
-<button class="pdf" id="pdfBtn" onclick="muatTurunPDF()" style="display:none">
-Muat Turun PDF (A4)
+<button class="pdf" id="pdfBtn"
+  onclick="muatTurunPDF()" style="display:none">
+MUAT TURUN PDF (RASMI)
 </button>
 
-<button class="jpg" id="jpgBtn" onclick="muatTurunJPG()" style="display:none">
-Simpan Gambar (JPG)
+<button class="jpg" id="jpgBtn"
+  onclick="muatTurunJPG()" style="display:none">
+SIMPAN GAMBAR (JPG)
 </button>
 
 </div>
@@ -145,27 +134,34 @@ function janaSijil() {
   }
 
   if (!background.complete || !background.naturalWidth) {
-    alert("Gambar sijil belum berjaya dimuatkan. Cuba refresh halaman.");
+    alert("Gambar sijil belum dimuatkan. Sila refresh halaman.");
     return;
   }
 
-  // Saiz A4 pada resolusi tinggi
+  // Resolusi A4 potret
   canvas.width = 2480;
   canvas.height = 3508;
 
-  // Masukkan gambar sijil memenuhi halaman
+  // Latar sijil
   ctx.drawImage(background, 0, 0, canvas.width, canvas.height);
 
-  // NAMA - tengah kotak pertama
+  // =================================
+  // NAMA - TENGAH KOTAK PERTAMA
+  // =================================
+
   ctx.save();
+
   ctx.fillStyle = "#10152e";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
-  let saizNama = 100;
+  let saizNama = 92;
   ctx.font = "bold " + saizNama + "px Georgia";
 
-  while (ctx.measureText(nama.toUpperCase()).width > 2050 && saizNama > 45) {
+  while (
+    ctx.measureText(nama.toUpperCase()).width > 1900 &&
+    saizNama > 45
+  ) {
     saizNama -= 2;
     ctx.font = "bold " + saizNama + "px Georgia";
   }
@@ -173,34 +169,37 @@ function janaSijil() {
   ctx.fillText(
     nama.toUpperCase(),
     1240,
-    1294,
-    2050
+    1423,
+    1900
   );
 
   ctx.restore();
 
-  // NO. KAD PENGENALAN - tengah kotak kedua
+  // =================================
+  // NO. IC - TENGAH KOTAK KEDUA
+  // =================================
+
   ctx.save();
+
   ctx.fillStyle = "#10152e";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = "bold 76px Arial";
+  ctx.font = "bold 72px Arial";
 
   ctx.fillText(
     ic,
     1240,
-    1585,
-    1300
+    1698,
+    1250
   );
 
   ctx.restore();
 
-  // Paparan sijil
-  const gambar = canvas.toDataURL("image/jpeg", 0.95);
+  // Paparkan sijil
+  document.getElementById("preview").src =
+    canvas.toDataURL("image/jpeg", 0.95);
 
-  document.getElementById("preview").src = gambar;
   document.getElementById("preview").style.display = "block";
-
   document.getElementById("pdfBtn").style.display = "block";
   document.getElementById("jpgBtn").style.display = "block";
 
@@ -215,8 +214,10 @@ function muatTurunJPG() {
   if (!sijilSiap) return;
 
   const link = document.createElement("a");
+
   link.href = canvas.toDataURL("image/jpeg", 0.95);
   link.download = "E-Sijil-Womens-Fun-Bowl-Day.jpg";
+
   link.click();
 }
 
@@ -234,14 +235,7 @@ function muatTurunPDF() {
 
   const gambar = canvas.toDataURL("image/jpeg", 0.95);
 
-  pdf.addImage(
-    gambar,
-    "JPEG",
-    0,
-    0,
-    210,
-    297
-  );
+  pdf.addImage(gambar, "JPEG", 0, 0, 210, 297);
 
   pdf.save("E-Sijil-Womens-Fun-Bowl-Day.pdf");
 }
